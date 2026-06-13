@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fridge Hero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #fbf3e6;
+    --char: #2b1d16;
+    --tomato: #d4502b;
+    --basil: #4f7a51;
+    --butter: #f3c969;
+    --cream: #fffaf1;
+    --line: #e9d8c2;
+    --shadow: rgba(43, 29, 22, 0.12);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Nunito Sans', sans-serif;
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(43,29,22,0.05) 1px, transparent 0);
+    background-size: 22px 22px;
+    color: var(--char);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 480px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--tomato);
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 16px;
+    margin-bottom: 14px;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 44px;
+    line-height: 1.1;
+    margin: 0 0 10px;
+    letter-spacing: -0.01em;
+  }
+
+  h1 span {
+    font-style: italic;
+    color: var(--tomato);
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: #6b5848;
+    max-width: 360px;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+
+  .card {
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 28px;
+    box-shadow: 0 12px 30px var(--shadow);
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+
+  .field {
+    position: relative;
+  }
+
+  .field .num {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--butter);
+    color: var(--char);
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .field input {
+    width: 100%;
+    padding: 16px 16px 16px 54px;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    font-size: 16px;
+    font-family: 'Nunito Sans', sans-serif;
+    background: var(--paper);
+    color: var(--char);
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .field input::placeholder {
+    color: #b3a08c;
+  }
+
+  .field input:focus {
+    outline: 3px solid rgba(212, 80, 43, 0.25);
+    border-color: var(--tomato);
+    background: var(--cream);
+  }
+
+  .field input.invalid {
+    border-color: var(--tomato);
+    background: #fdece4;
+  }
+
+  .cook-btn {
+    width: 100%;
+    padding: 18px;
+    border: none;
+    border-radius: 14px;
+    background: var(--tomato);
+    color: var(--cream);
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 19px;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 6px 0 #a83c1e;
+  }
+
+  .cook-btn:hover {
+    background: #e0613c;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 0 #a83c1e;
+  }
+
+  .cook-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #a83c1e;
+  }
+
+  .cook-btn:disabled {
+    background: #d6b8a8;
+    box-shadow: 0 6px 0 #c0a190;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .error-msg {
+    color: var(--tomato);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    margin-top: -8px;
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  .error-msg.show { display: block; }
+
+  /* Result area */
+  .result-wrap {
+    margin-top: 24px;
+  }
+
+  .loading {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 30px 0;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 17px;
+    color: var(--tomato);
+  }
+
+  .loading.show { display: flex; }
+
+  .spoon {
+    width: 28px;
+    height: 28px;
+    border: 3px solid var(--tomato);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .recipe-card {
+    display: none;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 24px;
+    animation: fadeUp 0.4s ease;
+  }
+
+  .recipe-card.show { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .dish-eyebrow {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--basil);
+    margin-bottom: 6px;
+  }
+
+  .dish-name {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0 0 10px;
+    color: var(--char);
+  }
+
+  .dish-desc {
+    font-size: 15px;
+    color: #6b5848;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed var(--line);
+  }
+
+  .steps-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--tomato);
+    margin-bottom: 12px;
+  }
+
+  .steps {
+    list-style: none;
+    margin: 0 0 20px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .steps li {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .steps li .step-num {
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--cream);
+    border: 2px solid var(--butter);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--char);
+  }
+
+  .tip-box {
+    background: #eef4ec;
+    border: 1px solid #d3e3d2;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #3f5e41;
+    display: flex;
+    gap: 10px;
+  }
+
+  .tip-box .tip-icon {
+    flex-shrink: 0;
+    font-size: 18px;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 12px;
+    color: #b3a08c;
+  }
+
+  @media (max-width: 380px) {
+    h1 { font-size: 36px; }
+    .card { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="badge">🥕 Three ingredients. One masterpiece.</div>
+    <h1>Fridge <span>Hero</span></h1>
+    <p class="subtitle">Stuck staring at a half-empty fridge? Tell us what's in there and we'll turn it into a dish worth bragging about.</p>
+  </header>
+
+  <div class="card">
+    <div class="field-group">
+      <div class="field">
+        <span class="num">1</span>
+        <input type="text" id="ingredient1" placeholder="e.g. Bread" />
+      </div>
+      <div class="field">
+        <span class="num">2</span>
+        <input type="text" id="ingredient2" placeholder="e.g. Eggs" />
+      </div>
+      <div class="field">
+        <span class="num">3</span>
+        <input type="text" id="ingredient3" placeholder="e.g. Peanut Butter" />
+      </div>
+    </div>
+
+    <p class="error-msg" id="errorMsg">Please fill in all 3 ingredients before cooking.</p>
+
+    <button class="cook-btn" id="cookBtn">Cook Magic ✨</button>
+
+    <div class="result-wrap">
+      <div class="loading" id="loading">
+        <div class="spoon"></div>
+        <span>Cooking something magical...</span>
+      </div>
+
+      <div class="recipe-card" id="recipeCard">
+        <div class="dish-eyebrow">Today's Special</div>
+        <h2 class="dish-name" id="dishName"></h2>
+        <p class="dish-desc" id="dishDesc"></p>
+        <div class="steps-title">3-Step Recipe</div>
+        <ol class="steps" id="stepsList"></ol>
+        <div class="tip-box">
+          <span class="tip-icon">💡</span>
+          <span id="servingTip"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Powered by Gemini · Made with whatever's in your fridge</footer>
+</div>
+
+<script>
+  // ⚠️ For local testing only — never commit your API key or expose it publicly.
+  const GEMINI_API_KEY = "YOUR_GEMINI_API_KEY_HERE";
+  const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+
+  const ingredientInputs = [
+    document.getElementById('ingredient1'),
+    document.getElementById('ingredient2'),
+    document.getElementById('ingredient3')
+  ];
+  const cookBtn = document.getElementById('cookBtn');
+  const errorMsg = document.getElementById('errorMsg');
+  const loading = document.getElementById('loading');
+  const recipeCard = document.getElementById('recipeCard');
+  const dishName = document.getElementById('dishName');
+  const dishDesc = document.getElementById('dishDesc');
+  const stepsList = document.getElementById('stepsList');
+  const servingTip = document.getElementById('servingTip');
+
+  cookBtn.addEventListener('click', handleCookMagic);
+
+  async function handleCookMagic() {
+    const values = ingredientInputs.map(input => input.value.trim());
+
+    // Validation
+    let hasEmpty = false;
+    ingredientInputs.forEach((input, i) => {
+      if (!values[i]) {
+        input.classList.add('invalid');
+        hasEmpty = true;
+      } else {
+        input.classList.remove('invalid');
+      }
+    });
+
+    if (hasEmpty) {
+      errorMsg.classList.add('show');
+      return;
+    }
+    errorMsg.classList.remove('show');
+
+    // Reset UI state
+    recipeCard.classList.remove('show');
+    loading.classList.add('show');
+    cookBtn.disabled = true;
+
+    try {
+      const recipe = await generateRecipe(values);
+      renderRecipe(recipe);
+    } catch (err) {
+      console.error(err);
+      renderRecipe({
+        dishName: "Oops, the Kitchen's Closed",
+        description: "Something went wrong while talking to the AI chef. Check your API key and connection, then try again.",
+        steps: [
+          "Double-check your Gemini API key in the script.",
+          "Make sure you have an internet connection.",
+          "Click Cook Magic again to retry."
+        ],
+        servingTip: "Errors happen even to the best chefs — just retry!"
+      });
+    } finally {
+      loading.classList.remove('show');
+      cookBtn.disabled = false;
+    }
+  }
+
+  async function generateRecipe(ingredients) {
+    const prompt = `You are a creative chef assistant for an app called Fridge Hero.
+
+The user has only these 3 ingredients available:
+1. ${ingredients[0]}
+2. ${ingredients[1]}
+3. ${ingredients[2]}
+
+Create a fun, creative dish using only or mainly these ingredients. Keep the tone playful and encouraging.
+
+Return ONLY valid JSON in exactly this format, with no extra text, no markdown code fences:
+{
+  "dishName": "string",
+  "description": "string (1-2 sentences)",
+  "steps": ["step 1 string", "step 2 string", "step 3 string"],
+  "servingTip": "string (1 sentence serving or plating suggestion)"
+}`;
+
+    const response = await fetch(GEMINI_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }]
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`Gemini API error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    const rawText = data.candidates[0].content.parts[0].text;
+    const cleaned = rawText.replace(/```json|```/g, '').trim();
+    return JSON.parse(cleaned);
+  }
+
+  function renderRecipe(recipe) {
+    dishName.textContent = recipe.dishName;
+    dishDesc.textContent = recipe.description;
+
+    stepsList.innerHTML = '';
+    recipe.steps.forEach((step, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="step-num">${i + 1}</span><span>${step}</span>`;
+      stepsList.appendChild(li);
+    });
+
+    servingTip.textContent = recipe.servingTip;
+    recipeCard.classList.add('show');
+  }
+
+  // Allow pressing Enter in any field to trigger Cook Magic
+  ingredientInputs.forEach(input => {
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleCookMagic();
+    });
+    input.addEventListener('input', () => input.classList.remove('invalid'));
+  });
+</script>
+</body>
+</html>
